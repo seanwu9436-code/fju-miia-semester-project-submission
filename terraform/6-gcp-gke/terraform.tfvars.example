@@ -1,0 +1,16 @@
+
+project_id = "YOUR_GCP_PROJECT_ID"
+
+# Disable deletion protection in development for easy teardown
+deletion_protection = false
+
+# Optional: restrict kubectl access to specific IPs
+# admin_ipv4_cidr_blocks = [
+#   { cidr_block = "203.0.113.0/24", display_name = "office-vpn" },
+# ]
+
+# Optional overrides (defaults are production-ready)
+# region               = "asia-east1"
+# app_namespace        = "backend"
+# app_ksa_name         = "backend-sa"
+# remote_state_bucket  = "fju-miia-terraform-states"

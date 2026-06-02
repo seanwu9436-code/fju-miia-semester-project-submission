@@ -1,0 +1,12 @@
+.div_button{
+    margin-top: 20px ;
+    margin-bottom: 20px ;
+    
+	cursor: pointer;
+}
+
+.button{
+    height: 120px;
+    width: 100%;
+}
+

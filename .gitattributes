@@ -1,0 +1,30 @@
+# 預設自動偵測文字檔案，並在提交時轉為 LF
+* text=auto eol=lf
+
+# 強制將所有主要程式碼與設定檔在簽出與提交時皆使用 LF 換行符
+*.java text eol=lf
+*.vue text eol=lf
+*.js text eol=lf
+*.ts text eol=lf
+*.json text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.tf text eol=lf
+*.tfvars text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+*.sh text eol=lf
+*.gradle text eol=lf
+*.properties text eol=lf
+*.xml text eol=lf
+.editorconfig text eol=lf
+.prettierrc text eol=lf
+.gitignore text eol=lf
+
+# 宣告圖檔等二進位檔案，避免被換行符過濾器誤改
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary

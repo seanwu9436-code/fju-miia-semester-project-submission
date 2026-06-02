@@ -1,0 +1,12 @@
+
+project_id = "project-xxxxxxxx-xxxx-xxxx-xxx"
+
+developer_emails = [
+  "developer1@example.com",
+  "developer2@example.com",
+  "developer3@example.com",
+]
+
+# GitHub repository for Workload Identity Federation attribute binding.
+# Only Actions tokens issued for this repo can impersonate ci-cd-sa.
+github_repo = "owner/project"

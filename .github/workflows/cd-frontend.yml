@@ -1,0 +1,117 @@
+---
+name: CD — Frontend Deploy
+
+# Triggered by a semver tag push (e.g. v1.2.3).
+# Builds the frontend container image, pushes it to Artifact Registry,
+# then performs a rolling update of the GKE Deployment via kubectl.
+#
+# Required GitHub Actions variables (Settings → Variables):
+#   GCP_PROJECT_ID   — GCP project ID
+#   GCP_WIF_PROVIDER — output of `terraform output workload_identity_provider`
+#                      in 0-gcp-base
+#   GCP_CI_SA        — output of `terraform output ci_service_account_email`
+#                      in 0-gcp-base
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  REGION: asia-east1
+  CLUSTER: fju-miia-gke
+  NAMESPACE: webapp
+  DEPLOYMENT: frontend
+  CONTAINER: frontend
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Lint
+        run: bun run lint -- --max-warnings 0
+
+  build:
+    name: Build & Push Image
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    outputs:
+      image_uri: ${{ steps.meta.outputs.image_uri }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Authenticate to GCP (WIF)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_CI_SA }}
+
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev --quiet
+
+      - name: Resolve image URI
+        id: meta
+        run: |
+          IMAGE_URI="${{ env.REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/fju-miia-backend/frontend:${GITHUB_REF_NAME}"
+          echo "image_uri=${IMAGE_URI}" >> "$GITHUB_OUTPUT"
+
+      - name: Build image
+        run: |
+          docker build \
+            -f frontend/Containerfile \
+            -t "${{ steps.meta.outputs.image_uri }}" \
+            frontend/
+
+      - name: Push image
+        run: docker push "${{ steps.meta.outputs.image_uri }}"
+
+  deploy:
+    name: Deploy to GKE
+    runs-on: ubuntu-latest
+    needs: [build, lint]
+    permissions:
+      id-token: write
+      contents: read
+    environment: production
+
+    steps:
+      - name: Authenticate to GCP (WIF)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_CI_SA }}
+
+      - name: Set up gcloud
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Get GKE credentials
+        uses: google-github-actions/get-gke-credentials@v2
+        with:
+          cluster_name: ${{ env.CLUSTER }}
+          location: ${{ env.REGION }}
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+
+      - name: Update Deployment image
+        run: |
+          kubectl set image deployment/${{ env.DEPLOYMENT }} \
+            ${{ env.CONTAINER }}=${{ needs.build.outputs.image_uri }} \
+            -n ${{ env.NAMESPACE }}
+
+      - name: Wait for rollout
+        run: |
+          kubectl rollout status deployment/${{ env.DEPLOYMENT }} \
+            -n ${{ env.NAMESPACE }} \
+            --timeout=300s

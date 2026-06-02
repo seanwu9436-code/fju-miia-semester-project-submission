@@ -1,0 +1,11 @@
+{
+    "recommendations": [
+        "editorconfig.editorconfig",
+        "esbenp.prettier-vscode",
+        "dbaeumer.vscode-eslint",
+        "hashicorp.terraform",
+        "davidanson.vscode-markdownlint",
+        "redhat.java",
+        "fwcd.kotlin"
+    ]
+}

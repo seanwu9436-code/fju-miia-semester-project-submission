@@ -1,0 +1,19 @@
+
+project_id    = "YOUR_GCP_PROJECT_ID"
+backend_image = "asia-east1-docker.pkg.dev/YOUR_GCP_PROJECT_ID/fju-miia-backend/backend:v0.0.1"
+
+# Vault address — use private IP directly in CI (GKE runner is in the same VPC),
+# or override with localhost tunnel when running locally:
+#   vault_addr = "http://localhost:18200"
+vault_addr = "http://10.0.1.9:8200"
+
+# Secrets are read directly from Vault via the vault provider.
+# Ensure VAULT_TOKEN is set before running terraform plan/apply:
+#
+#   export VAULT_TOKEN=$(vault login -method=gcp -token-only role=developer-role \
+#       service_account=app-runtime-sa@<PROJECT_ID>.iam.gserviceaccount.com)
+#
+# Expected Vault paths:
+#   secret/app/line      → channel_token, channel_secret
+#   secret/app/gemini    → api_key
+#   secret/app/postgres  → password_incd, password_keycloak

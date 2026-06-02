@@ -1,0 +1,73 @@
+package com.slc.incd.entity.homeVisit;
+
+import lombok.Data;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+
+@Data
+public class HomeVisitForm {
+    private String CASE_ID;
+    private String REPORT_NO;
+    private LocalDate CREATE_DATE;
+    private LocalTime CREATE_TIME;
+    private String CREATE_USERNAME;
+    private LocalDate MODIFY_DATE;
+    private LocalTime MODIFY_TIME;
+    private String MODIFY_USERNAME;
+    private boolean ISDC;
+    private LocalDate DC_DATE;
+    private LocalTime DC_TIME;
+    private String DC_USERNAME;
+    private LocalDate RECORD_DATE;
+    private LocalTime RECORD_TIME;
+    private Integer AGE;
+    private String FEELING;
+    private Integer SBP;
+    private Integer DBP;
+    private Double RBS;
+    private Double FBS;
+    private Double SPO2;
+    private Double TEMPERATURE;
+    private Integer PULSE;
+    private Integer RESPIRATION;
+    private boolean MEDICAL_CONDITION;
+    private boolean MEDICAL_OTHER_MENTAL;
+    private boolean MEDICAL_OTHER_KIDNEY;
+    private boolean MEDICAL_OTHER_HEART;
+    private boolean MEDICAL_OTHER_COPD;
+    private boolean MEDICATION;
+    private boolean MEDICATION_YES;
+    private Integer MEDICATION_YES_FREQ;
+    private boolean EXERCISE;
+    private Integer EXERCISE_FREQ;
+    private String RDA_FOOD_FV;
+    private String RDA_FOOD_SD;
+    private boolean DRINK;
+    private boolean DRINK_QUIT;
+    private boolean DRINK_SOCIAL;
+    private Integer DRINK_FREQ;
+    private boolean DRINK_HELP_QUIT;
+    private boolean WOUND;
+    private boolean DRESSING;
+    private boolean FOOTCARE_ASSESSMENT;
+    private boolean FOOTCARE_EDUCATION;
+    private boolean FOOTCARE_REFER;
+    private boolean EDUCATION_MEDICATION;
+    private boolean EDUCATION_EXERCISE;
+    private boolean EDUCATION_NUTRITION;
+    private boolean EDUCATION_DEMONSTRATION;
+    private boolean REFERRAL;
+    private LocalDate REFERRAL_DATE;
+    private String REMARK;
+    private LocalDate RECEIVE_DATE;
+    private LocalTime RECEIVE_TIME;
+    private LocalDate RECEIVE_MODIFY_DATE;
+    private LocalTime RECEIVE_MODIFY_TIME;
+    private String RECEIVE_CASE_ID;
+    private String RECEIVE_REPORT_NO;
+    private Integer STATUS;
+    private Integer USER_DISTRICT_ID;
+    private Integer USER_COMMUNITY_ID;
+    private String DEVICE_NAME;
+}

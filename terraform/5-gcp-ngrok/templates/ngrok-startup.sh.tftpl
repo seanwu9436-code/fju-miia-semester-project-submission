@@ -1,0 +1,119 @@
+#!/bin/bash
+# ==============================================================================
+# Ngrok Startup Script - GCP Compute Engine VM Bootstrap
+# ==============================================================================
+# Installs Vault CLI and Ngrok; authenticates to Vault via GCP IAM (GCE
+# identity token); fetches the Ngrok auth token; configures and starts the
+# Ngrok tunnel as a systemd service.
+# Output is logged to /var/log/ngrok-startup.log.
+# ==============================================================================
+
+set -euo pipefail
+exec > >(tee -i /var/log/ngrok-startup.log) 2>&1
+
+export HOME=/root
+
+echo "==> Starting Ngrok bootstrap..."
+
+# ==============================================================================
+# 1. System Dependencies
+# ==============================================================================
+echo "==> Installing system dependencies..."
+apt-get update -y
+apt-get install -y curl gpg ca-certificates gnupg lsb-release jq
+
+CODENAME=$(lsb_release -cs 2>/dev/null || (. /etc/os-release && echo "$VERSION_CODENAME"))
+
+# ==============================================================================
+# 2. Add Package Repositories
+# ==============================================================================
+echo "==> Adding HashiCorp repository..."
+curl -fsSL https://apt.releases.hashicorp.com/gpg \
+    | gpg --batch --yes --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
+
+echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] \
+https://apt.releases.hashicorp.com $CODENAME main" \
+    | tee /etc/apt/sources.list.d/hashicorp.list
+
+echo "==> Adding Ngrok repository..."
+curl -fsSL https://ngrok-agent.s3.amazonaws.com/ngrok.asc \
+    | tee /etc/apt/trusted.gpg.d/ngrok.asc > /dev/null
+
+# ngrok publishes a single "buster" repo that works across all Debian versions
+echo "deb https://ngrok-agent.s3.amazonaws.com buster main" \
+    | tee /etc/apt/sources.list.d/ngrok.list
+
+# ==============================================================================
+# 3. Install Vault CLI and Ngrok
+# ==============================================================================
+echo "==> Installing Vault and Ngrok..."
+apt-get update -y
+apt-get install -y vault ngrok
+
+# ==============================================================================
+# 4. Vault Login via GCE Identity Token
+# ==============================================================================
+echo "==> Waiting for Vault at ${vault_addr}:8200..."
+export VAULT_ADDR="http://${vault_addr}:8200"
+
+until vault status > /dev/null 2>&1; do
+    echo "    Vault not ready yet, retrying in 5s..."
+    sleep 5
+done
+
+echo "==> Authenticating to Vault (GCE identity)..."
+VAULT_TOKEN=$(vault login \
+    -method=gcp \
+    -token-only \
+    role=ngrok-gce-role)
+export VAULT_TOKEN
+
+# ==============================================================================
+# 5. Fetch Ngrok Secrets from Vault
+# ==============================================================================
+echo "==> Fetching Ngrok secrets from Vault..."
+NGROK_AUTH_TOKEN=$(vault kv get -field=auth_token   secret/app/ngrok)
+NGROK_TUNNEL_TARGET=$(vault kv get -field=tunnel_target secret/app/ngrok)
+NGROK_DOMAIN=$(vault kv get -field=domain secret/app/ngrok)
+
+# Revoke Vault token immediately after use
+vault token revoke -self || true
+unset VAULT_TOKEN
+
+# ==============================================================================
+# 6. Configure Ngrok
+# ==============================================================================
+echo "==> Configuring Ngrok auth token..."
+ngrok config add-authtoken "$NGROK_AUTH_TOKEN"
+unset NGROK_AUTH_TOKEN
+
+# ==============================================================================
+# 7. Write systemd Service
+# ==============================================================================
+echo "==> Writing systemd service: ngrok..."
+cat > /etc/systemd/system/ngrok.service <<EOF
+[Unit]
+Description=Ngrok LINE Bot Webhook Tunnel
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=HOME=/root
+ExecStart=$(command -v ngrok) http $NGROK_TUNNEL_TARGET --domain $NGROK_DOMAIN --log stdout
+Restart=on-failure
+RestartSec=10s
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+# ==============================================================================
+# 8. Enable and Start Ngrok
+# ==============================================================================
+echo "==> Enabling and starting Ngrok service..."
+systemctl daemon-reload
+systemctl enable ngrok
+systemctl start ngrok
+
+echo "==> Ngrok bootstrap completed successfully!"

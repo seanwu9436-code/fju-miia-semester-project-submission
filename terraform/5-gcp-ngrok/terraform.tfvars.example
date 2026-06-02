@@ -1,0 +1,5 @@
+
+project_id = "project-xxxxxxxx-xxxx-xxxx-xxx"
+
+# Optional: override machine type (default: e2-small)
+# machine_type = "e2-medium"

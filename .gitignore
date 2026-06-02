@@ -1,0 +1,87 @@
+
+# Postgres Volume
+data
+!frontend/src/data
+keycloak-db-data/
+
+# Backend Java Gradle
+backend/.gradle/
+backend/build/
+backend/out/
+backend/bin/
+backend/src/main/resources/application-local.properties
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+
+# Frontend Vue Bun
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/*.local
+frontend/.bun/
+frontend/.vite/
+frontend/test-results/
+frontend/coverage/
+
+# IDE and Project Settings
+.idea/
+*.iml
+*.iws
+!.vscode/extensions.json
+.project
+.classpath
+.settings/
+.factorypath
+.nb-gradle/
+logs/
+*.log
+
+# OS Specific
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Temporary and System
+*.swp
+*.swo
+*.tmp
+*.bak
+*~
+
+# Environment
+.env
+
+## Spring Boot
+.gradle
+
+# Database Backups & Dumps
+*.dump
+*.sql.bak
+*.tar
+*.gz
+INCD_backup.dump
+
+## HashiCorp
+
+### Terraform
+.terraform/
+.terraform.tfstate.lock.info
+terraform.tfstate
+terraform.tfstate.*
+terraform.tfstate.backup
+*.tfvars
+*.tfvars.json
+
+#compile error
+compile_errors.txt
+
+# Keycloak TLS Certificates (私鑰絕對不能上傳 GitHub！)
+keycloak/certs/

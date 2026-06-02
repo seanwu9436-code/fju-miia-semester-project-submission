@@ -1,0 +1,36 @@
+/* src/assets/css/health/health.css */
+
+.first_div_Padding_top {
+    padding-top: 5px;
+    padding-bottom: 5px;
+}
+
+.last_div_Padding_bottom {
+    padding-bottom: 5px;
+}
+
+/* 醫護系統常用的背景綠 */
+.bg-lightGreen {
+    background-color: #EDF3E9 !important;
+}
+
+.bg-grayBlue {
+    background-color: #B0C4DE !important;
+}
+
+.bg-lightGray {
+    background-color: #e8e8e8 !important;
+}
+
+.bg-lightOrange {
+    background-color: #ffcc6e !important;
+}
+
+/* 報表卡片標題顏色 */
+.bgCard-header {
+    background-color: #DED369 !important;
+}
+
+.hMargin {
+    margin: 4px;
+}

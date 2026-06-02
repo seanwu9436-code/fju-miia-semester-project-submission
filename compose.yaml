@@ -1,0 +1,70 @@
+---
+services:
+  cloud-sql-proxy:
+    image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2
+    command:
+      - '--port=5432'
+      - '--address=0.0.0.0'
+      - '${GCP_PROJECT_ID}:${GCP_REGION}:${GCP_SQL_INSTANCE}'
+    ports:
+      - '5432:5432'
+    secrets:
+      - gcp-adc
+    environment:
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/gcp-adc
+    networks:
+      - incdnet
+    restart: unless-stopped
+
+  backend:
+    container_name: backend
+    build:
+      context: ./backend
+      dockerfile: Containerfile
+    restart: 'on-failure:3'
+    ports:
+      - '8081:8080'
+    networks:
+      - incdnet
+    depends_on:
+      - cloud-sql-proxy
+    env_file:
+      - .env
+    environment:
+      SPRING_DATASOURCE_URL: 'jdbc:postgresql://cloud-sql-proxy:5432/INCD'
+      SPRING_DATASOURCE_USERNAME: '${POSTGRES_USERNAME}'
+      SPRING_DATASOURCE_PASSWORD: '${POSTGRES_PASSWORD}'
+      SPRING_JPA_HIBERNATE_DDL_AUTO: 'none'
+      SECONDARY_DATASOURCE_URL: 'jdbc:postgresql://cloud-sql-proxy:5432/INCD'
+      SECONDARY_DATASOURCE_USERNAME: '${POSTGRES_USERNAME}'
+      SECONDARY_DATASOURCE_PASSWORD: '${POSTGRES_PASSWORD}'
+      APP_JWT_SECRET: '${APP_JWT_SECRET}'
+      GOOGLE_CLIENT_ID: '${GOOGLE_CLIENT_ID}'
+      GOOGLE_CLIENT_SECRET: '${GOOGLE_CLIENT_SECRET}'
+
+  frontend:
+    container_name: frontend
+    build:
+      context: ./frontend
+      target: builder
+    depends_on:
+      - backend
+    networks:
+      - incdnet
+    ports:
+      - '5173:5173'
+    volumes:
+      - ./frontend:/app:Z
+      - /app/node_modules
+    environment:
+      - VITE_BACKEND_URL=http://backend:8080
+    command: ['bun', 'run', 'dev', '--host']
+
+networks:
+  incdnet:
+    driver: bridge
+
+secrets:
+  gcp-adc:
+    external: true
+    name: gcp-adc

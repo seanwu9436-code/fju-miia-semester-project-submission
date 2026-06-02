@@ -1,0 +1,28 @@
+.first_div_Padding_top{
+    padding-top: 5px;
+    padding-bottom: 5px;
+}
+
+.last_div_Padding_bottom{
+    padding-bottom: 5px;
+}
+
+.bg-lightGreen{
+    background-color: #EDF3E9;
+}
+
+.bg-grayBlue{
+    background-color:#B0C4DE;
+}
+
+.bg-lightGray{
+    background-color:#e8e8e8;
+}
+
+.bg-lightOrange{
+    background-color:#ffcc6e;
+}
+
+.hMargin {
+    margin: 0px;
+}

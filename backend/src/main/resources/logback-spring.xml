@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+<!--系統log輸出位置 for output in a log file -->
+    <property name="FILE_HOME" value="logs/incd_log/main/" />
+	<property name="FILE_HOME_OLD" value="logs/incd_log/old_log/main/" />
+    <!--
+    <property name="FILE_HOME" value="C:/slcLog/log/main" />
+	<property name="FILE_HOME_OLD" value="C:/slcLog/old_log/main/" />
+    -->
+<!--子系統log輸出位置-->
+    
+    <property name="SUBSYS_HOME" value="logs/incd_log/subsystem/" />
+    <property name="SUBSYS_HOME_OLD" value="logs/incd_log/old_log/subsystem/" />
+    <!--
+    <property name="SUBSYS_HOME" value="C:/slcLog/log/subsystem/" />
+    <property name="SUBSYS_HOME_OLD" value="C:/slcLog/old_log/subsystem/" />
+    -->
+<!-- 系統以Console顯示日誌 -->
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <layout class="ch.qos.logback.classic.PatternLayout">
+            <!-- 設計日誌內容格式 -->
+            <Pattern>
+                %d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger - %msg%n
+            </Pattern>
+        </layout>
+    </appender>
+<!-- 系統主要日誌內容設定 -->
+    <appender name="SYSFILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <!--日誌位置-->
+        <file>${FILE_HOME}/info.log</file>
+        <!--日誌格式-->
+		<encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+			<Pattern>
+				 %d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger - %msg%n
+			</Pattern>
+		</encoder>
+        
+        <!-- 保存天數後的日誌設定 , 滾動日誌，按照時間滾動 TimeBasedRollingPolicy -->
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${FILE_HOME_OLD}/info.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <!--  文件最大保存天數-保留1天日誌 -->
+            <maxHistory>30</maxHistory>
+            <!--單個日誌最大容量-->
+            <totalSizeCap>30KB</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+<!--子系統內容設定 start-->
+    <!-- 子系統-COMMON- log內容 -->
+    <appender name="LOGIN_LOG" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <!--日誌位置-->
+        <file>${SUBSYS_HOME}/login.log</file>
+        <!--日誌格式-->
+		<encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+			<Pattern>
+				 %d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger - %msg%n
+			</Pattern>
+		</encoder>
+        <!-- 保存天數後的日誌設定 , 滾動日誌，按照時間滾動 TimeBasedRollingPolicy -->
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${SUBSYS_HOME_OLD}/login.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <!--  文件最大保存天數-保留1天日誌 -->
+            <maxHistory>30</maxHistory>
+            <!--單個日誌最大容量-->
+            <totalSizeCap>30KB</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+    <!-- 子系統-COMMON- log內容 -->
+    <appender name="COMMON_LOG" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <!--日誌位置-->
+        <file>${SUBSYS_HOME}/common.log</file>
+        <!--日誌格式-->
+		<encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+			<Pattern>
+				 %d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger - %msg%n
+			</Pattern>
+		</encoder>
+        <!-- 保存天數後的日誌設定 , 滾動日誌，按照時間滾動 TimeBasedRollingPolicy -->
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${SUBSYS_HOME_OLD}/common.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <!--  文件最大保存天數-保留1天日誌 -->
+            <maxHistory>30</maxHistory>
+            <!--單個日誌最大容量-->
+            <totalSizeCap>30KB</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+    <!-- 子系統-sys-SYS log內容 -->
+    <appender name="SYS_LOG" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <!--日誌位置-->
+        <file>${SUBSYS_HOME}/sys.log</file>
+        <!--日誌格式-->
+		<encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+			<Pattern>
+				 %d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger - %msg%n
+			</Pattern>
+		</encoder>
+        <!-- 保存天數後的日誌設定 , 滾動日誌，按照時間滾動 TimeBasedRollingPolicy -->
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${SUBSYS_HOME_OLD}/sys.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <!--  文件最大保存天數-保留1天日誌 -->
+            <maxHistory>30</maxHistory>
+            <!--單個日誌最大容量-->
+            <totalSizeCap>30KB</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+    <!-- 子系統-api-API log內容 -->
+    <appender name="API_LOG" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <!--日誌位置-->
+        <file>${SUBSYS_HOME}/api.log</file>
+        <!--日誌格式-->
+		<encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+			<Pattern>
+				 %d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger - %msg%n
+			</Pattern>
+		</encoder>
+        <!-- 保存天數後的日誌設定 , 滾動日誌，按照時間滾動 TimeBasedRollingPolicy -->
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${SUBSYS_HOME_OLD}/api.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <!--  文件最大保存天數-保留1天日誌 -->
+            <maxHistory>30</maxHistory>
+            <!--單個日誌最大容量-->
+            <totalSizeCap>30KB</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+    <!-- 子系統-patientBasic-PT log內容 -->
+    <appender name="PT_LOG" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <!--日誌位置-->
+        <file>${SUBSYS_HOME}/patientBasic.log</file>
+        <!--日誌格式-->
+		<encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+			<Pattern>
+				 %d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger - %msg%n
+			</Pattern>
+		</encoder>
+        <!-- 保存天數後的日誌設定 , 滾動日誌，按照時間滾動 TimeBasedRollingPolicy -->
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${SUBSYS_HOME_OLD}/patientBasic.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <!--  文件最大保存天數-保留1天日誌 -->
+            <maxHistory>30</maxHistory>
+            <!--單個日誌最大容量-->
+            <totalSizeCap>30KB</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+    <!-- 子系統-health-ht log內容 -->
+    <appender name="HT_LOG" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <!--日誌位置-->
+        <file>${SUBSYS_HOME}/health.log</file>
+        <!--日誌格式-->
+		<encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+			<Pattern>
+				 %d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger - %msg%n
+			</Pattern>
+		</encoder>
+        <!-- 保存天數後的日誌設定 , 滾動日誌，按照時間滾動 TimeBasedRollingPolicy -->
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${SUBSYS_HOME_OLD}/health.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <!--  文件最大保存天數-保留1天日誌 -->
+            <maxHistory>30</maxHistory>
+            <!--單個日誌最大容量-->
+            <totalSizeCap>30KB</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+    <!-- 子系統-reportlog-report log內容 -->
+    <appender name="REPORT_LOG" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <!--日誌位置-->
+        <file>${SUBSYS_HOME}/report.log</file>
+        <!--日誌格式-->
+		<encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+			<Pattern>
+				 %d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger - %msg%n
+			</Pattern>
+		</encoder>
+        <!-- 保存天數後的日誌設定 , 滾動日誌，按照時間滾動 TimeBasedRollingPolicy -->
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${SUBSYS_HOME_OLD}/report.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <!--  文件最大保存天數-保留1天日誌 -->
+            <maxHistory>30</maxHistory>
+            <!--單個日誌最大容量-->
+            <totalSizeCap>30KB</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+    
+<!--子系統內容設定 end-->
+
+<!--日誌來源 等級: TRACE、DEBUG、INFO、WARN、ERROR -->
+<!-- 系統log設定要被日誌紀錄下的等級 -->
+    <root level="info">
+        <!-- 連接到名為STDOUT的日誌格式 -->
+        <appender-ref ref="STDOUT" />
+        <!-- 連接到名為SYSFILE的日誌格式 -->
+        <appender-ref ref="SYSFILE" />
+    </root>
+<!--子系統設定 start-->
+    <logger name="loginlog" level="info" additivity="false">
+        <!-- 輸出到控制台,連接到名為STDOUT的日誌格式 -->
+        <appender-ref ref="STDOUT" />
+        <!-- 輸出到cdclog,連接到名為FILE的日誌格式 -->
+        <appender-ref ref="LOGIN_LOG" />
+    </logger>
+    <logger name="commonlog" level="info" additivity="false">
+        <!-- 輸出到控制台,連接到名為STDOUT的日誌格式 -->
+        <appender-ref ref="STDOUT" />
+        <!-- 輸出到cdclog,連接到名為FILE的日誌格式 -->
+        <appender-ref ref="COMMON_LOG" />
+    </logger>
+    <logger name="syslog" level="info" additivity="false">
+        <!-- 輸出到控制台,連接到名為STDOUT的日誌格式 -->
+        <appender-ref ref="STDOUT" />
+        <!-- 輸出到cdclog,連接到名為FILE的日誌格式 -->
+        <appender-ref ref="SYS_LOG" />
+    </logger>
+    <logger name="apilog" level="info" additivity="false">
+        <!-- 輸出到控制台,連接到名為STDOUT的日誌格式 -->
+        <appender-ref ref="STDOUT" />
+        <!-- 輸出到cdclog,連接到名為FILE的日誌格式 -->
+        <appender-ref ref="API_LOG" />
+    </logger>
+    <logger name="ptlog" level="info" additivity="true">
+        <!-- 輸出到控制台,連接到名為STDOUT的日誌格式 -->
+        <appender-ref ref="STDOUT" />
+        <!-- 輸出到cdclog,連接到名為FILE的日誌格式 -->
+        <appender-ref ref="PT_LOG" />
+    </logger>
+    <logger name="htlog" level="info" additivity="false">
+        <!-- 輸出到控制台,連接到名為STDOUT的日誌格式 -->
+        <appender-ref ref="STDOUT" />
+        <!-- 輸出到loginlog,連接到名為FILE的日誌格式 -->
+        <appender-ref ref="HT_LOG" />
+    </logger>
+    <logger name="reportlog" level="info" additivity="false">
+        <!-- 輸出到控制台,連接到名為STDOUT的日誌格式 -->
+        <appender-ref ref="STDOUT" />
+        <!-- 輸出到loginlog,連接到名為FILE的日誌格式 -->
+        <appender-ref ref="REPORT_LOG" />
+    </logger>
+    
+<!--子系統設定 end-->
+</configuration>

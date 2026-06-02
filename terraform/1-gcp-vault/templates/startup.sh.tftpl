@@ -1,0 +1,108 @@
+#!/bin/bash
+# ==============================================================================
+# Vault Startup Script - GCP Compute Engine VM Bootstrap
+# ==============================================================================
+# Installs HashiCorp Vault, formats and mounts persistent SSD, configures
+# Raft storage, and integrates Cloud KMS Auto-Unseal.
+# Output is logged to /var/log/vault-startup.log.
+# ==============================================================================
+
+set -xeuo pipefail
+exec > >(tee -i /var/log/vault-startup.log) 2>&1
+
+echo "==> Starting Vault bootstrap process..."
+
+# 1. Mount Persistent SSD for Vault Data
+DISK_PATH="/dev/disk/by-id/google-vault-data"
+MOUNT_DIR="/mnt/vault-data"
+
+echo "==> Waiting for persistent disk at $DISK_PATH..."
+while [ ! -b "$DISK_PATH" ]; do
+    sleep 1
+done
+
+# Format with ext4 if no existing filesystem is detected
+if ! blkid "$DISK_PATH"; then
+    echo "==> Formatting persistent disk $DISK_PATH with ext4..."
+    mkfs.ext4 -m 0 -E lazy_itable_init=0,lazy_journal_init=0,discard "$DISK_PATH"
+fi
+
+echo "==> Mounting persistent disk to $MOUNT_DIR..."
+mkdir -p "$MOUNT_DIR"
+mount -o discard,defaults "$DISK_PATH" "$MOUNT_DIR"
+
+# Persist mount across reboots in fstab
+DISK_UUID=$(blkid -s UUID -o value "$DISK_PATH")
+if ! grep -q "$DISK_UUID" /etc/fstab; then
+    echo "==> Adding mount entry to /etc/fstab..."
+    echo "UUID=$DISK_UUID $MOUNT_DIR ext4 discard,defaults,nofail 0 2" >> /etc/fstab
+fi
+
+# 2. Install Prerequisites & HashiCorp Vault
+echo "==> Installing package repositories and system dependencies..."
+apt-get update -y
+apt-get install -y gpg curl ca-certificates gnupg lsb-release
+
+CODENAME=$(lsb_release -cs 2>/dev/null || (. /etc/os-release && echo "$VERSION_CODENAME"))
+
+echo "==> Adding HashiCorp official GPG key..."
+curl -fsSL https://apt.releases.hashicorp.com/gpg | gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
+
+echo "==> Adding HashiCorp repository source..."
+echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $CODENAME main" | tee /etc/apt/sources.list.d/hashicorp.list
+
+apt-get update -y
+apt-get install -y vault
+
+# 3. Dynamic IP Retrieval from GCP Metadata Server
+echo "==> Fetching internal IP address from GCP Metadata Server..."
+LOCAL_IP=$(curl -s -H "Metadata-Flavor: Google" http://metadata.google.internal/computeMetadata/v1/instance/network-interfaces/0/ip)
+
+# 4. Generate Vault HCL Configuration
+echo "==> Writing Vault HCL configuration..."
+cat <<EOF > /etc/vault.d/vault.hcl
+cluster_name  = "fju-miia-vault-cluster"
+ui            = true
+disable_mlock = true
+
+storage "raft" {
+    path    = "$MOUNT_DIR"
+    node_id = "vault-node-0"
+}
+
+listener "tcp" {
+    address     = "0.0.0.0:8200"
+    tls_disable = true
+}
+
+seal "gcpckms" {
+    project     = "${project_id}"
+    region      = "${region}"
+    key_ring    = "${key_ring}"
+    crypto_key  = "${crypto_key}"
+}
+
+api_addr     = "http://$LOCAL_IP:8200"
+cluster_addr = "http://$LOCAL_IP:8201"
+EOF
+
+# 5. Fix Directory Permissions for Vault System User
+echo "==> Configuring ownership and permissions..."
+chown -R vault:vault "$MOUNT_DIR"
+chown -R vault:vault /etc/vault.d
+chmod 644 /etc/vault.d/vault.hcl
+
+# 6. Bootstrap and Restart Vault Service
+echo "==> Applying systemd override for Vault service type..."
+mkdir -p /etc/systemd/system/vault.service.d
+cat <<EOF > /etc/systemd/system/vault.service.d/override.conf
+[Service]
+Type=simple
+EOF
+
+echo "==> Enabling and starting Vault systemd service..."
+systemctl daemon-reload
+systemctl enable vault
+systemctl restart vault
+
+echo "==> Vault bootstrap completed successfully!"

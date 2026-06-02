@@ -1,0 +1,520 @@
+/* Design Tokens: Light Mode */
+:root {
+    font-family: 'Ubuntu', 'Calibri', system-ui, Arial, sans-serif;
+    line-height: 1.5;
+    font-weight: 400;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+
+    color-scheme: light;
+
+    /* Brand */
+    --color-primary: #6366f1;
+    --color-primary-hover: #4f46e5;
+
+    /* Surfaces */
+    --surface-page: #f8f9fa;
+    --surface-card: #ffffff;
+    --surface-sidebar: #ffffff;
+    --surface-overlay: #ffffff;
+
+    /* Text */
+    --color-text: #213547;
+    --color-text-secondary: #6b7280;
+    --color-text-muted: #9ca3af;
+
+    /* Link */
+    --color-link: #646cff;
+    --color-link-hover: #535bf2;
+
+    /* Border */
+    --color-border: #e5e7eb;
+    --color-border-strong: #d1d5db;
+
+    /* Medical domain */
+    --color-medical-green: #edf3e9;
+    --color-medical-blue: #b0c4de;
+    --color-medical-light-gray: #e8e8e8;
+    --color-medical-orange: #ffcc6e;
+    --color-medical-card-header: #ded369;
+
+    /* Status */
+    --color-warning-bg: #fef08a;
+    --color-warning-text: #854d0e;
+
+    color: var(--color-text);
+    background-color: var(--surface-card);
+}
+
+/* Design Tokens: Dark Mode */
+html.dark {
+    color-scheme: dark;
+
+    /* Surfaces */
+    --surface-page: #0d0d0d;
+    --surface-card: #1e1e1e;
+    --surface-sidebar: #1a1a1a;
+    --surface-overlay: #2a2a2a;
+
+    /* Text */
+    --color-text: #e0e0e0;
+    --color-text-secondary: #a0a0a0;
+    --color-text-muted: #666666;
+
+    /* Link */
+    --color-link: #64b5f6;
+    --color-link-hover: #90caf9;
+
+    /* Border */
+    --color-border: #333333;
+    --color-border-strong: #444444;
+
+    /* Medical domain: 降低飽和度 */
+    --color-medical-green: #1b2e1b;
+    --color-medical-blue: #1a2030;
+    --color-medical-light-gray: #333333;
+    --color-medical-orange: #3d2b00;
+    --color-medical-card-header: #3d3a00;
+
+    /* Status */
+    --color-warning-bg: #2d2600;
+    --color-warning-text: #fde68a;
+
+    color: var(--color-text);
+    background-color: var(--surface-sidebar);
+}
+
+/* PrimeVue dark mode patches */
+
+/* Card */
+html.dark .p-card {
+    background-color: var(--surface-card) !important;
+    border-color: var(--color-border) !important;
+    color: var(--color-text) !important;
+}
+
+/* InputGroupAddon: 兩種 class 命名都覆蓋 */
+html.dark .p-inputgroup-addon,
+html.dark .p-inputgroupaddon {
+    background-color: var(--surface-overlay) !important;
+    color: var(--color-text) !important;
+    border-color: var(--color-border-strong) !important;
+}
+
+/* DatePicker */
+html.dark .p-datepicker-button,
+html.dark .p-datepicker .p-button,
+html.dark .p-datepicker-input-icon-container {
+    background-color: var(--surface-overlay) !important;
+    border-color: var(--color-border-strong) !important;
+    color: var(--color-text) !important;
+}
+html.dark .p-datepicker-input {
+    color: var(--color-text) !important;
+    background-color: var(--surface-overlay) !important;
+    border-color: var(--color-border-strong) !important;
+}
+
+/* DataTable */
+html.dark .p-datatable-tbody > tr {
+    background-color: var(--surface-card) !important;
+    color: var(--color-text) !important;
+    border-color: var(--color-border) !important;
+}
+html.dark .p-datatable-thead > tr > th {
+    background-color: var(--surface-overlay) !important;
+    color: var(--color-text-secondary) !important;
+    border-color: var(--color-border) !important;
+}
+html.dark .p-datatable-tbody > tr:hover {
+    background-color: var(--surface-overlay) !important;
+}
+
+/* Tabs */
+html.dark .p-tablist {
+    background-color: var(--surface-overlay) !important;
+    border-color: var(--color-border) !important;
+}
+html.dark .p-tablist .p-tab {
+    color: var(--color-text-muted) !important;
+    border-color: transparent !important;
+}
+html.dark .p-tablist .p-tab-active,
+html.dark .p-tablist .p-tab[aria-selected='true'] {
+    color: var(--color-text) !important;
+    border-color: var(--color-link) !important;
+}
+html.dark .p-tabpanels {
+    background-color: transparent !important;
+}
+
+/* Textarea */
+html.dark .p-textarea {
+    background-color: var(--surface-overlay) !important;
+    color: var(--color-text) !important;
+    border-color: var(--color-border-strong) !important;
+}
+
+/* Select */
+html.dark .p-select {
+    background-color: var(--surface-overlay) !important;
+    border-color: var(--color-border-strong) !important;
+    color: var(--color-text) !important;
+}
+html.dark .p-select-overlay {
+    background-color: var(--surface-overlay) !important;
+    border-color: var(--color-border) !important;
+}
+html.dark .p-select-option {
+    color: var(--color-text) !important;
+}
+html.dark .p-select-option:hover,
+html.dark .p-select-option.p-focus {
+    background-color: var(--surface-section) !important;
+}
+html.dark .p-select-option.p-selected {
+    background-color: var(--color-primary) !important;
+    color: #ffffff !important;
+}
+html.dark .p-select-label,
+html.dark .p-select .p-select-label {
+    color: var(--color-text) !important;
+}
+html.dark .p-select-placeholder,
+html.dark .p-select .p-placeholder {
+    color: var(--color-text-muted) !important;
+}
+
+/* InputText */
+html.dark .p-inputtext,
+html.dark .p-inputnumber-input,
+html.dark .p-inputnumber .p-inputtext {
+    background-color: var(--surface-overlay) !important;
+    border-color: var(--color-border-strong) !important;
+    color: var(--color-text) !important;
+}
+
+/* Multiselect / Listbox */
+html.dark .p-multiselect-label,
+html.dark .p-listbox-option {
+    color: var(--color-text) !important;
+}
+
+/* SelectButton */
+html.dark .p-togglebutton {
+    background-color: var(--surface-overlay) !important;
+    border-color: var(--color-border) !important;
+    color: var(--color-text) !important;
+}
+html.dark .p-togglebutton.p-togglebutton-checked {
+    background-color: var(--color-primary) !important;
+    border-color: var(--color-primary) !important;
+    color: #ffffff !important;
+}
+
+/* Dialog: teleport 至 body，需全域覆蓋 */
+html.dark .p-dialog {
+    background-color: var(--surface-card) !important;
+    border-color: var(--color-border) !important;
+    color: var(--color-text) !important;
+}
+html.dark .p-dialog-header {
+    background-color: var(--surface-card) !important;
+    color: var(--color-text) !important;
+    border-bottom-color: var(--color-border) !important;
+}
+html.dark .p-dialog-content {
+    background-color: var(--surface-card) !important;
+    color: var(--color-text) !important;
+}
+html.dark .p-dialog-footer {
+    background-color: var(--surface-card) !important;
+    border-top-color: var(--color-border) !important;
+}
+html.dark .p-dialog-header-icon {
+    color: var(--color-text-secondary) !important;
+}
+html.dark .p-dialog-header-icon:hover {
+    background-color: var(--surface-overlay) !important;
+}
+
+/* 統一輸入框高度 */
+.p-inputtext,
+.p-inputnumber-input,
+.p-select,
+.p-datepicker-input,
+.p-dropdown,
+.p-inputgroup {
+    height: 2.625rem !important;
+}
+
+.p-inputtext,
+.p-inputnumber-input,
+.p-datepicker-input {
+    line-height: 2.625rem !important;
+}
+
+.p-selectbutton {
+    height: auto !important;
+}
+.p-selectbutton .p-button {
+    height: 2.625rem !important;
+    line-height: 2.625rem !important;
+    min-height: 2.625rem !important;
+}
+
+/* Reset & Base */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    background-color: var(--surface-page);
+    color: var(--color-text);
+}
+
+#app {
+    min-height: 100vh;
+}
+
+@media (max-width: 768px) {
+    :root {
+        font-size: 12.8px;
+    }
+
+    .p-inputgroup-addon,
+    .p-inputgroupaddon {
+        min-width: 5rem !important;
+        width: 5rem !important;
+    }
+}
+
+a {
+    font-weight: 500;
+    color: var(--color-link);
+    text-decoration: inherit;
+}
+
+a:hover {
+    color: var(--color-link-hover);
+}
+
+/* Text color patches (-900/-800/-700) */
+html.dark .text-indigo-900,
+html.dark .text-indigo-800,
+html.dark .text-indigo-700 {
+    color: var(--p-indigo-300) !important;
+}
+html.dark .text-blue-900,
+html.dark .text-blue-800,
+html.dark .text-blue-700 {
+    color: var(--p-blue-300) !important;
+}
+html.dark .text-teal-900,
+html.dark .text-teal-800,
+html.dark .text-teal-700 {
+    color: var(--p-teal-300) !important;
+}
+html.dark .text-green-900,
+html.dark .text-green-800,
+html.dark .text-green-700 {
+    color: var(--p-green-300) !important;
+}
+html.dark .text-orange-900,
+html.dark .text-orange-800,
+html.dark .text-orange-700 {
+    color: var(--p-orange-300) !important;
+}
+html.dark .text-red-900,
+html.dark .text-red-800,
+html.dark .text-red-700 {
+    color: var(--p-red-300) !important;
+}
+html.dark .text-pink-900,
+html.dark .text-pink-800,
+html.dark .text-pink-700 {
+    color: var(--p-pink-300) !important;
+}
+html.dark .text-rose-900,
+html.dark .text-rose-700 {
+    color: var(--p-rose-300, var(--p-red-300)) !important;
+}
+
+/* PrimeFlex 通用灰階文字 */
+html.dark .text-800 {
+    color: var(--color-text) !important;
+}
+html.dark .text-700 {
+    color: var(--color-text) !important;
+}
+html.dark .text-600 {
+    color: var(--color-text-secondary) !important;
+}
+html.dark .text-500 {
+    color: var(--color-text-muted) !important;
+}
+html.dark .text-400 {
+    color: var(--color-text-muted) !important;
+}
+
+/* PrimeFlex bg utilities */
+html.dark .bg-white {
+    background-color: var(--surface-overlay) !important;
+}
+html.dark .bg-slate-50 {
+    background-color: var(--surface-overlay) !important;
+}
+html.dark .bg-gray-100 {
+    background-color: var(--surface-overlay) !important;
+}
+html.dark .bg-gray-50 {
+    background-color: var(--surface-section) !important;
+}
+html.dark .bg-blue-50 {
+    background-color: #1a2030 !important;
+}
+html.dark .bg-blue-100 {
+    background-color: #1e2a3a !important;
+    color: var(--color-text) !important;
+}
+html.dark .bg-green-50 {
+    background-color: #1b2e1b !important;
+}
+html.dark .bg-orange-50 {
+    background-color: #2a1a00 !important;
+}
+html.dark .bg-orange-100 {
+    background-color: #301e00 !important;
+}
+html.dark .bg-red-50 {
+    background-color: #2d1515 !important;
+}
+html.dark .bg-indigo-50 {
+    background-color: #1a1e30 !important;
+}
+html.dark .bg-teal-50 {
+    background-color: #0d2020 !important;
+}
+
+/* Borders */
+html.dark {
+    --p-content-border-color: var(--color-border);
+    --p-form-field-border-color: var(--color-border-strong);
+    --p-surface-border: var(--color-border);
+}
+html.dark .surface-border {
+    border-color: var(--color-border) !important;
+}
+html.dark .border-1 {
+    border-color: var(--color-border) !important;
+}
+html.dark .border-top-1 {
+    border-top-color: var(--color-border) !important;
+}
+html.dark .border-bottom-1 {
+    border-bottom-color: var(--color-border) !important;
+}
+html.dark .border-left-1 {
+    border-left-color: var(--color-border) !important;
+}
+html.dark .border-right-1 {
+    border-right-color: var(--color-border) !important;
+}
+
+/* Paginator */
+html.dark .p-paginator {
+    background-color: var(--surface-card) !important;
+    border-color: var(--color-border) !important;
+    color: var(--color-text) !important;
+}
+html.dark .p-paginator .p-paginator-page,
+html.dark .p-paginator .p-paginator-prev,
+html.dark .p-paginator .p-paginator-next,
+html.dark .p-paginator .p-paginator-first,
+html.dark .p-paginator .p-paginator-last {
+    color: var(--color-text) !important;
+    border-color: transparent !important;
+}
+html.dark .p-paginator .p-paginator-page:hover,
+html.dark .p-paginator .p-paginator-prev:hover,
+html.dark .p-paginator .p-paginator-next:hover {
+    background-color: var(--surface-overlay) !important;
+}
+html.dark .p-paginator .p-paginator-page.p-highlight {
+    background-color: var(--color-primary) !important;
+    color: #ffffff !important;
+}
+
+/* Divider */
+html.dark .p-divider-horizontal::before,
+html.dark .p-divider-vertical::before {
+    border-color: var(--color-border) !important;
+}
+
+/* Fieldset / Panel */
+html.dark .p-fieldset {
+    border-color: var(--color-border) !important;
+}
+html.dark .p-panel {
+    border-color: var(--color-border) !important;
+}
+
+/* Medical utilities */
+.bg-lightGreen {
+    background-color: var(--color-medical-green) !important;
+}
+.bg-grayBlue {
+    background-color: var(--color-medical-blue) !important;
+}
+.bg-lightGray {
+    background-color: var(--color-medical-light-gray) !important;
+}
+.bg-lightOrange {
+    background-color: var(--color-medical-orange) !important;
+}
+.bgCard-header {
+    background-color: var(--color-medical-card-header) !important;
+}
+.hMargin {
+    margin: 4px;
+}
+.first_div_Padding_top {
+    padding-top: 5px;
+    padding-bottom: 5px;
+}
+.last_div_Padding_bottom {
+    padding-bottom: 5px;
+}
+
+/* Tab list: 允許橫向捲動，避免英文標籤被截斷 */
+.p-tablist-tab-list {
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.p-tablist-tab-list::-webkit-scrollbar {
+    display: none;
+}
+.p-tab {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* SelectButton: 手機上英文長選項允許換行 */
+@media (max-width: 768px) {
+    .p-selectbutton {
+        flex-wrap: wrap;
+    }
+    /* Tab 字體縮小，讓三個標籤在手機上不需捲動就能完整顯示 */
+    .p-tab {
+        font-size: 0.78rem;
+        padding-inline: 0.6rem;
+    }
+}

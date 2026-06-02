@@ -1,0 +1,16 @@
+| 項目                   | 工具                                     |
+| ---------------------- | ---------------------------------------- |
+| 文字編輯器             | Microsoft Visual Studio Code             |
+| 前端執行環境、程式語言 | Node.js、TypeScript 6                    |
+| 前端框架 / 套件        | Vue 3、Pinia、PrimeVue                   |
+| 前端建置               | Vite                                     |
+| 前端 Linter            | ESLint、Prettier、eslint-plugin-vue      |
+| 資料庫系統 (DBMS)      | Postgres（GCP Cloud SQL）                |
+| 後端語言 / 框架        | Java 21、Gradle Kotlin、Spring Boot      |
+| 容器化 / 映像檔        | Podman                                   |
+| 本地開發 / DB Proxy    | cloud-sql-proxy                          |
+| CI / CD                | GitHub Actions                           |
+| 其他開發工具           | Line SDK（Ngrok）、Google AI Studio、GCP |
+| 基礎設施               | Terraform                                |
+| 機密資訊管理           | HashiCorp Vault                          |
+| 雲端供應商             | GCP、GKE                                 |

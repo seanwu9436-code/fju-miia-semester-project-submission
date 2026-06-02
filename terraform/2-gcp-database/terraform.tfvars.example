@@ -1,0 +1,8 @@
+
+project_id = "project-xxxxxxxx-xxxx-xxxx-xxx"
+
+db_password_incd     = "your-incd-db-password-here"
+db_password_keycloak = "your-keycloak-db-password-here"
+
+# Optional: override Ngrok VM machine type (default: e2-small)
+# ngrok_machine_type = "e2-medium"

@@ -1,0 +1,135 @@
+---
+name: CD — Backend Deploy
+
+# Triggered by a semver tag push (e.g. v1.2.3).
+# Builds the backend container image, pushes it to Artifact Registry,
+# then performs a rolling update of the GKE Deployment via kubectl.
+#
+# Terraform Layer 7 (7-k8s-backend) is NOT applied here because the Vault
+# server lives on a private IP (10.0.1.9) that is unreachable from public
+# GitHub-hosted runners.  Infrastructure changes (secrets, config, new
+# resources) are applied manually by a developer with an IAP tunnel open.
+# This workflow only updates the running image tag.
+#
+# Required GitHub Actions variables (Settings → Variables):
+#   GCP_PROJECT_ID   — GCP project ID
+#   GCP_WIF_PROVIDER — output of `terraform output workload_identity_provider`
+#                      in 0-gcp-base  (e.g. projects/123/locations/global/
+#                      workloadIdentityPools/github-actions-pool/providers/github-provider)
+#   GCP_CI_SA        — output of `terraform output ci_service_account_email`
+#                      in 0-gcp-base  (e.g. ci-cd-sa@<PROJECT>.iam.gserviceaccount.com)
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  REGION: asia-east1
+  CLUSTER: fju-miia-gke
+  NAMESPACE: webapp
+  DEPLOYMENT: backend
+  CONTAINER: backend
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: temurin
+          cache: gradle
+
+      - name: Test
+        run: ./gradlew test jacocoTestReport
+
+      - name: Upload JaCoCo report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report
+          path: backend/build/reports/jacoco/test/html/
+
+  build:
+    name: Build & Push Image
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    outputs:
+      image_uri: ${{ steps.meta.outputs.image_uri }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Authenticate to GCP (WIF)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_CI_SA }}
+
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev --quiet
+
+      - name: Resolve image URI
+        id: meta
+        run: |
+          IMAGE_URI="${{ env.REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/fju-miia-backend/backend:${GITHUB_REF_NAME}"
+          echo "image_uri=${IMAGE_URI}" >> "$GITHUB_OUTPUT"
+
+      - name: Build image
+        run: |
+          docker build \
+            -f backend/Containerfile \
+            -t "${{ steps.meta.outputs.image_uri }}" \
+            backend/
+
+      - name: Push image
+        run: docker push "${{ steps.meta.outputs.image_uri }}"
+
+  deploy:
+    name: Deploy to GKE
+    runs-on: ubuntu-latest
+    needs: [build, test]
+    permissions:
+      id-token: write
+      contents: read
+    environment: production
+
+    steps:
+      - name: Authenticate to GCP (WIF)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_CI_SA }}
+
+      - name: Set up gcloud
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Get GKE credentials
+        uses: google-github-actions/get-gke-credentials@v2
+        with:
+          cluster_name: ${{ env.CLUSTER }}
+          location: ${{ env.REGION }}
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+
+      - name: Update Deployment image
+        run: |
+          kubectl set image deployment/${{ env.DEPLOYMENT }} \
+            ${{ env.CONTAINER }}=${{ needs.build.outputs.image_uri }} \
+            -n ${{ env.NAMESPACE }}
+
+      - name: Wait for rollout
+        run: |
+          kubectl rollout status deployment/${{ env.DEPLOYMENT }} \
+            -n ${{ env.NAMESPACE }} \
+            --timeout=300s
